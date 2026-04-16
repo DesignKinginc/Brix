@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brix Money — Community Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #080809;
+  --surf:      #0f0f11;
+  --surf2:     #161618;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.10);
+  --t1:        #ededeb;
+  --t2:        #7a7a76;
+  --t3:        #3a3a38;
+  --gold:      #c9a040;
+  --gold-lt:   rgba(201,160,64,0.10);
+  --green:     #4d9e72;
+  --green-lt:  rgba(77,158,114,0.10);
+  --red:       #b85555;
+  --red-lt:    rgba(184,85,85,0.10);
+  --blue:      #5285b5;
+  --blue-lt:   rgba(82,133,181,0.10);
+  --sans:      'Geist', system-ui, sans-serif;
+  --mono:      'IBM Plex Mono', monospace;
+}
+
+html { font-size: 16px; }
+body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 60px 44px 100px;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 40px;
+  margin-bottom: 52px;
+  border-bottom: 1px solid var(--border);
+  gap: 24px;
+}
+
+.doc-eyebrow {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--t3);
+  margin-bottom: 16px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  background: var(--gold);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 15px;
+  color: #080809;
+  flex-shrink: 0;
+}
+
+.brand-copy h1 {
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  color: var(--t1);
+  line-height: 1;
+}
+
+.brand-copy p {
+  font-size: 13px;
+  color: var(--t2);
+  margin-top: 4px;
+  font-weight: 300;
+  letter-spacing: -0.1px;
+}
+
+.header-meta {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--t3);
+  text-align: right;
+  line-height: 2.1;
+}
+
+/* INSIGHTS */
+.insights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 1px;
+  background: var(--border2);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 60px;
+}
+
+.ins {
+  background: var(--surf);
+  padding: 22px 24px;
+}
+
+.ins-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.ins-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ins.gold .ins-dot  { background: var(--gold); }
+.ins.red  .ins-dot  { background: var(--red); }
+.ins.blue .ins-dot  { background: var(--blue); }
+.ins.gold .ins-kicker { color: var(--gold); }
+.ins.red  .ins-kicker { color: var(--red); }
+.ins.blue .ins-kicker { color: var(--blue); }
+
+.ins p {
+  font-size: 13px;
+  color: var(--t2);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* SECTION LABEL */
+.sec {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.sec-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--t3);
+  white-space: nowrap;
+}
+
+.sec-line { flex: 1; height: 1px; background: var(--border); }
+
+.sec-note {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--t3);
+  white-space: nowrap;
+}
+
+/* METRICS */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 10px;
+  margin-bottom: 60px;
+}
+
+.mc {
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 22px 20px;
+}
+
+.mc-src {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--t3);
+  margin-bottom: 16px;
+}
+
+.mc-num {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -1.5px;
+  color: var(--t1);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.mc-desc {
+  font-size: 12px;
+  color: var(--t2);
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+.mc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-top: 16px;
+}
+
+.pill-gold  { background: var(--gold-lt);  color: var(--gold);  }
+.pill-green { background: var(--green-lt); color: var(--green); }
+.pill-red   { background: var(--red-lt);   color: var(--red);   }
+.pill-mute  { background: rgba(255,255,255,0.05); color: var(--t2); }
+
+/* CHARTS */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+  margin-bottom: 60px;
+}
+
+.cc {
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 26px 26px 22px;
+}
+
+.cc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 22px;
+  gap: 10px;
+}
+
+.cc-title { font-size: 13.5px; font-weight: 500; color: var(--t1); letter-spacing: -0.2px; }
+.cc-sub { font-family: var(--mono); font-size: 9.5px; color: var(--t3); margin-top: 4px; }
+
+.cc-legend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.leg {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--t2);
+}
+
+.leg-solid { width: 16px; height: 1.5px; background: var(--t3); border-radius: 1px; }
+.leg-dash { width: 16px; height: 0; border-top: 1.5px dashed var(--gold); }
+
+.cc-canvas { position: relative; width: 100%; height: 192px; }
+
+/* TABLE */
+.tw {
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 60px;
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+thead tr { background: var(--surf2); border-bottom: 1px solid var(--border2); }
+
+th {
+  padding: 12px 20px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--t3);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mrow td {
+  padding: 8px 20px;
+  background: var(--surf2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--t3);
+  font-style: italic;
+}
+
+td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--t2);
+  font-weight: 300;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:not(.mrow):hover td { background: rgba(255,255,255,0.012); }
+
+.t-plat { font-size: 13px; font-weight: 500; color: var(--t1); }
+.t-num  { font-family: var(--mono); font-size: 12px; color: var(--t1); }
+.t-strat { font-family: var(--mono); font-size: 12px; color: var(--gold); font-weight: 500; }
+.t-delta { font-family: var(--mono); font-size: 10.5px; color: var(--green); }
+.t-focus { font-size: 12px; color: var(--t3); }
+
+/* FOOTER */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.f-notes {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--t3);
+  line-height: 2.1;
+}
+
+.f-id {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--t3);
+  text-align: right;
+  line-height: 2.1;
+  white-space: nowrap;
+}
+
+/* RESPONSIVE */
+@media (max-width: 880px) {
+  .page { padding: 36px 24px 72px; }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .charts { grid-template-columns: 1fr; }
+  .insights { grid-template-columns: 1fr; }
+  .header { flex-direction: column; align-items: flex-start; }
+  .header-meta { text-align: left; }
+}
+
+@media (max-width: 520px) {
+  .metrics { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <div>
+      <p class="doc-eyebrow">Community Audit Report</p>
+      <div class="brand-row">
+        <div class="logo">Bx</div>
+        <div class="brand-copy">
+          <h1>Brix Money</h1>
+          <p>Growth projection &amp; BAU analysis — April 2026</p>
+        </div>
+      </div>
+    </div>
+    <div class="header-meta">
+      Prepared: April 14, 2026<br>
+      Scope: Twitter/X &amp; Telegram<br>
+      Horizon: 3 months
+    </div>
+  </header>
+
+  <div class="insights">
+    <div class="ins gold">
+      <div class="ins-kicker"><div class="ins-dot"></div>Momentum</div>
+      <p>Freshly funded with clear market interest. The 106K impressions on the fundraise post signals latent demand well above the current community size.</p>
+    </div>
+    <div class="ins red">
+      <div class="ins-kicker"><div class="ins-dot"></div>Urgency</div>
+      <p>ITRY token launches April 20th — 6 days out. Community is unstructured heading into the highest-visibility window the project will have seen.</p>
+    </div>
+    <div class="ins blue">
+      <div class="ins-kicker"><div class="ins-dot"></div>Operational gap</div>
+      <p>No community manager in place. Telegram is active but unmoderated. Without structure, launch momentum will leak rather than compound.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <span class="sec-label">Baseline metrics</span>
+    <div class="sec-line"></div>
+    <span class="sec-note">As of Apr 14, 2026</span>
+  </div>
+
+  <div class="metrics">
+    <div class="mc">
+      <div class="mc-src">Twitter / X</div>
+      <div class="mc-num">3,800</div>
+      <div class="mc-desc">Total followers</div>
+      <div class="mc-pill pill-gold">Active today</div>
+    </div>
+    <div class="mc">
+      <div class="mc-src">Twitter / X</div>
+      <div class="mc-num">106K</div>
+      <div class="mc-desc">Impressions on fundraise post</div>
+      <div class="mc-pill pill-green">High signal</div>
+    </div>
+    <div class="mc">
+      <div class="mc-src">Telegram</div>
+      <div class="mc-num">1,096</div>
+      <div class="mc-desc">Total members</div>
+      <div class="mc-pill pill-mute">No Discord</div>
+    </div>
+    <div class="mc">
+      <div class="mc-src">Telegram</div>
+      <div class="mc-num">132</div>
+      <div class="mc-desc">Online now — 12% active ratio</div>
+      <div class="mc-pill pill-red">Unmanaged</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <span class="sec-label">BAU vs With Strategy</span>
+    <div class="sec-line"></div>
+    <span class="sec-note">3-month projection</span>
+  </div>
+
+  <div class="charts">
+    <div class="cc">
+      <div class="cc-top">
+        <div>
+          <div class="cc-title">Twitter / X — followers</div>
+          <div class="cc-sub">Apr → Jul 2026</div>
+        </div>
+        <div class="cc-legend">
+          <div class="leg"><div class="leg-solid"></div>BAU</div>
+          <div class="leg"><div class="leg-dash"></div>With Strategy</div>
+        </div>
+      </div>
+      <div class="cc-canvas">
+        <canvas id="twChart" role="img" aria-label="Twitter follower projection: BAU 4,700 vs strategy 15,000 by month 3">BAU 4,700 vs strategy 15,000 by July 2026.</canvas>
+      </div>
+    </div>
+
+    <div class="cc">
+      <div class="cc-top">
+        <div>
+          <div class="cc-title">Telegram — members</div>
+          <div class="cc-sub">Apr → Jul 2026</div>
+        </div>
+        <div class="cc-legend">
+          <div class="leg"><div class="leg-solid"></div>BAU</div>
+          <div class="leg"><div class="leg-dash"></div>With Strategy</div>
+        </div>
+      </div>
+      <div class="cc-canvas">
+        <canvas id="tgChart" role="img" aria-label="Telegram member projection: BAU declines to 971 vs strategy 5,000 by month 3">BAU 971 vs strategy 5,000 by July 2026.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <span class="sec-label">3-month projection table</span>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>Current</th>
+          <th>BAU</th>
+          <th>With Strategy</th>
+          <th>Delta vs BAU</th>
+          <th>Phase focus</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="mrow"><td colspan="6">Month 1 — Stabilize &amp; Structure</td></tr>
+        <tr>
+          <td class="t-plat">Twitter / X</td>
+          <td class="t-num">3,800</td>
+          <td class="t-num">4,078</td>
+          <td class="t-strat">5,000</td>
+          <td class="t-delta">+922 (+22.6%)</td>
+          <td class="t-focus">Pre-launch content, onboarding tone</td>
+        </tr>
+        <tr>
+          <td class="t-plat">Telegram</td>
+          <td class="t-num">1,096</td>
+          <td class="t-num">1,053</td>
+          <td class="t-strat">1,500</td>
+          <td class="t-delta">+447 (+42.4%)</td>
+          <td class="t-focus">Structure, rules, ITRY launch support</td>
+        </tr>
+        <tr class="mrow"><td colspan="6">Month 2 — Activate &amp; Engage</td></tr>
+        <tr>
+          <td class="t-plat">Twitter / X</td>
+          <td class="t-num">3,800</td>
+          <td class="t-num">4,378</td>
+          <td class="t-strat">8,000</td>
+          <td class="t-delta">+3,622 (+82.7%)</td>
+          <td class="t-focus">AMAs, launch energy, early advocates</td>
+        </tr>
+        <tr>
+          <td class="t-plat">Telegram</td>
+          <td class="t-num">1,096</td>
+          <td class="t-num">1,011</td>
+          <td class="t-strat">2,500</td>
+          <td class="t-delta">+1,489 (+147.3%)</td>
+          <td class="t-focus">User-to-advocate conversion</td>
+        </tr>
+        <tr class="mrow"><td colspan="6">Month 3 — Grow with Intention</td></tr>
+        <tr>
+          <td class="t-plat">Twitter / X</td>
+          <td class="t-num">3,800</td>
+          <td class="t-num">4,700</td>
+          <td class="t-strat">15,000</td>
+          <td class="t-delta">+10,300 (+219.1%)</td>
+          <td class="t-focus">Ambassador program, emerging markets</td>
+        </tr>
+        <tr>
+          <td class="t-plat">Telegram</td>
+          <td class="t-num">1,096</td>
+          <td class="t-num">971</td>
+          <td class="t-strat">5,000</td>
+          <td class="t-delta">+4,029 (+414.9%)</td>
+          <td class="t-focus">Content cadence, ambassador program</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="footer">
+    <div class="f-notes">
+      BAU rates: Twitter +7.3%/mo (post-fundraise organic estimate) · Telegram –3.9%/mo (unmanaged decay)<br>
+      "With Strategy" values are manually set monthly targets · Deltas calculated vs BAU end-state, not vs current baseline
+    </div>
+    <div class="f-id">
+      brix-community-audit-v1.1<br>
+      April 14, 2026
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const GOLD  = '#c9a040';
+const GRAY  = '#3a3a38';
+
+const opts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: '#161618',
+      borderColor: 'rgba(255,255,255,0.07)',
+      borderWidth: 1,
+      titleColor: '#3a3a38',
+      bodyColor: '#ededeb',
+      titleFont: { family: "'IBM Plex Mono'", size: 10 },
+      bodyFont: { family: "'IBM Plex Mono'", size: 12 },
+      padding: 12,
+      callbacks: {
+        label: ctx => ctx.parsed.y !== null ? '  ' + ctx.parsed.y.toLocaleString() : ''
+      }
+    }
+  },
+  scales: {
+    x: {
+      grid: { display: false },
+      border: { display: false },
+      ticks: { color: '#3a3a38', font: { family: "'IBM Plex Mono'", size: 10 } }
+    },
+    y: {
+      grid: { color: 'rgba(255,255,255,0.03)' },
+      border: { display: false },
+      ticks: {
+        color: '#3a3a38',
+        font: { family: "'IBM Plex Mono'", size: 10 },
+        callback: v => v >= 1000 ? (v / 1000).toFixed(0) + 'K' : v
+      }
+    }
+  }
+};
+
+const LABELS = ['Apr 2026', 'May 2026', 'Jun 2026', 'Jul 2026'];
+
+new Chart(document.getElementById('twChart'), {
+  type: 'line',
+  data: {
+    labels: LABELS,
+    datasets: [
+      {
+        label: 'BAU',
+        data: [3800, 4078, 4378, 4700],
+        borderColor: GRAY,
+        borderWidth: 1.5,
+        pointRadius: 3,
+        pointBackgroundColor: GRAY,
+        pointBorderColor: GRAY,
+        tension: 0.3,
+        fill: false
+      },
+      {
+        label: 'With Strategy',
+        data: [3800, 5000, 8000, 15000],
+        borderColor: GOLD,
+        borderDash: [5, 4],
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#080809',
+        pointBorderColor: GOLD,
+        pointBorderWidth: 2,
+        tension: 0.3,
+        fill: false
+      }
+    ]
+  },
+  options: opts
+});
+
+new Chart(document.getElementById('tgChart'), {
+  type: 'line',
+  data: {
+    labels: LABELS,
+    datasets: [
+      {
+        label: 'BAU',
+        data: [1096, 1053, 1011, 971],
+        borderColor: GRAY,
+        borderWidth: 1.5,
+        pointRadius: 3,
+        pointBackgroundColor: GRAY,
+        pointBorderColor: GRAY,
+        tension: 0.3,
+        fill: false
+      },
+      {
+        label: 'With Strategy',
+        data: [1096, 1500, 2500, 5000],
+        borderColor: GOLD,
+        borderDash: [5, 4],
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#080809',
+        pointBorderColor: GOLD,
+        pointBorderWidth: 2,
+        tension: 0.3,
+        fill: false
+      }
+    ]
+  },
+  options: opts
+});
+</script>
+</body>
+</html>
